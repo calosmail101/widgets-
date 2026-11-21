@@ -40,7 +40,7 @@ object Profiles {
             profile != null && active != pkg -> {
                 if (saved == null) saved = snapshot()
                 active = pkg
-                io.execute { apply(profile) }
+                if (!asleep) io.execute { apply(profile) }
             }
             profile == null && active != null -> restore()
         }
@@ -68,6 +68,31 @@ object Profiles {
         p.fan?.let { DeviceModes.setFan(it) }
         if (p.fan == 6) p.fanSpeed?.let { DeviceModes.setFanSpeed(it) }
         p.hz?.let { DeviceModes.setRefresh(it) }
+    }
+
+    /**
+     * Pantalla apagada: la consola no necesita el rendimiento ni el ventilador del juego mientras duerme.
+     * Se ponen los ajustes de antes del perfil (sin olvidar el perfil) y se para el aviso de temperatura.
+     */
+    private var asleep = false
+
+    fun sleep() {
+        if (asleep) return
+        asleep = true
+        stopHeatWatch()
+        val back = saved
+        if (active != null && back != null) io.execute { apply(back) }
+    }
+
+    /** Pantalla encendida: si el juego del perfil sigue delante, se vuelve a aplicar. */
+    fun wake() {
+        if (!asleep) return
+        asleep = false
+        val pkg = current ?: return
+        if (pkg == Env.ctx.packageName) return
+        val p = active?.takeIf { it == pkg }?.let { Env.cfg.value.profiles[it] }?.takeIf { !it.isEmpty() }
+        if (p != null) io.execute { apply(p) }
+        startHeatWatch()
     }
 
     private fun restore() {

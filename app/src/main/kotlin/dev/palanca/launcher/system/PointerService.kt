@@ -101,6 +101,23 @@ class PointerService : AccessibilityService() {
         return super.onUnbind(intent)
     }
 
+    /**
+     * Pantalla apagada: fuera la tira de estadísticas (lee la GPU y SurfaceFlinger cada 0,7 s) y el
+     * panel. Al encender, la tira vuelve si estaba puesta.
+     */
+    private var hudBeforeSleep = false
+
+    fun onScreen(on: Boolean) {
+        if (!on) {
+            hudBeforeSleep = hud != null
+            if (hud != null) toggleHud()
+            runCatching { panel.close() }
+        } else if (hudBeforeSleep) {
+            hudBeforeSleep = false
+            if (hud == null) toggleHud()
+        }
+    }
+
     override fun onKeyEvent(event: KeyEvent): Boolean = handleKey(event)
 
     private fun handleKey(event: KeyEvent): Boolean {

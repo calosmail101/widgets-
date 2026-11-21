@@ -69,6 +69,7 @@ class App : Application() {
         super.onCreate()
         Env.init(this)
         Env.apps.start()
+        dev.palanca.launcher.system.Sleep.register(this)
         keepAsHome()
     }
 
