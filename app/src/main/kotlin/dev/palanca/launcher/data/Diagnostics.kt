@@ -218,6 +218,9 @@ object Diagnostics {
                 for (command in listOf(
                     "id", "settings get system fan_mode", "settings get system performance_mode",
                     "ls /sys/class/hwmon/", "cat /sys/class/hwmon/hwmon*/name", "cat /sys/class/hwmon/hwmon*/fan1_input",
+                    // Ventilador, driver Vulkan y cargador de la Odin 3 (para adaptar Heaven y Heaven FG).
+                    "grep . /sys/class/gpio5_pwm2/*", "getprop ro.hardware.vulkan", "ls -l /vendor/lib64/hw/ | grep -i vulkan",
+                    "cmd settings list system | grep -iE 'fan|perf|charg|remap|layout|trigger|light|led|refresh'",
                     "dumpsys SurfaceFlinger --timestats -dump | head -c 1200",
                 )) append("$ $command\n").append(Privileged.output(command)?.trim()?.take(1400) ?: "(sin salida)").append('\n')
             }

@@ -191,7 +191,7 @@ class QuickPanel : Screen, Closable {
         if (performance >= 0) add("rendimiento")
         if (fan >= 0) add("ventilador")
         // La velocidad está siempre en la lista (solo actúa en Personalizado): así la ventana no cambia de tamaño.
-        if (fan >= 0) add("velocidad")
+        if (fan >= 0 && DeviceModes.FAN.any { it.first == 6 }) add("velocidad")
         if (refresh >= 0) add("pantalla")
         if (charge >= 0) add("carga")
         if (clusterTune != null) add("clustertune")
@@ -251,7 +251,7 @@ class QuickPanel : Screen, Closable {
 
     private fun openBox(name: String) {
         when (name) {
-            "mando" -> Env.nav.push(LearnedScreen("mando", "Estilo de mando", "Controller style", listOf("Retro", "Xbox")))
+            "mando" -> Env.nav.push(LearnedScreen("mando", "Estilo de mando", "Controller style", listOf(dev.palanca.launcher.system.Maker.current.nativePad, "Xbox")))
             "gatillos" -> Env.nav.push(LearnedScreen("gatillos", "Modo de los gatillos", "Trigger input mode", listOf("Analógico", "Digital", "Ambos")))
             "luces" -> if (DeviceModes.lightsSupported()) Env.nav.push(LightsScreen()) else Actions.toast("Esta consola no tiene luces configurables")
             else -> { Env.nav.pop(); Actions.open(Settings.ACTION_SETTINGS) }

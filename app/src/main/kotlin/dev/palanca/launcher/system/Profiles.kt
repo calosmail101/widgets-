@@ -103,6 +103,8 @@ object Profiles {
 
     // ---- Aviso de temperatura ----
 
+    /** Modos flojos: Quiet (AYN) y Smart. */
+    private val QUIET_FAN = setOf(1, 4)
     private const val HEAT_C = 45f
     private const val CHECK_MS = 30_000L
     private const val QUIET_MS = 10 * 60_000L
@@ -117,7 +119,7 @@ object Profiles {
                 val celsius = reading?.value?.toFloatOrNull()
                 val now = System.currentTimeMillis()
                 // Solo avisa si el ventilador no está ya fuerte (Sport o Personalizado) y no avisó hace poco.
-                if (celsius != null && celsius >= HEAT_C && DeviceModes.fan() == 4 && now - lastAlert > QUIET_MS && Env.cfg.value.heatAlert) {
+                if (celsius != null && celsius >= HEAT_C && DeviceModes.fan() in QUIET_FAN && now - lastAlert > QUIET_MS && Env.cfg.value.heatAlert) {
                     lastAlert = now
                     main.post { Actions.toast("La consola está a ${celsius.toInt()} °C. Sube el ventilador a Sport en CNTRL › BOOST") }
                 }

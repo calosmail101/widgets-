@@ -85,6 +85,12 @@ class FtpService : Service() {
         return START_NOT_STICKY
     }
 
+    /** Android 15 limita los servicios dataSync a 6 h al día: si no se paran al avisar, cierra la app entera. */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        dev.palanca.launcher.system.Actions.toast("Android apagó el servidor FTP: llegó al límite de 6 horas")
+        stopSelf()
+    }
+
     override fun onDestroy() {
         runCatching { server?.stop() }
         server = null

@@ -74,7 +74,7 @@ object Privileged {
  */
 object DeviceModes {
     val PERFORMANCE = listOf(0 to "Standard", 1 to "Performance", 2 to "High performance")
-    val FAN = listOf(4 to "Smart", 5 to "Sport", 6 to "Personalizado")
+    val FAN: List<Pair<Int, String>> get() = Maker.current.fanModes(text("fan_speed") != null)
 
     fun <T> name(options: List<Pair<Int, T>>, value: Int): String = options.firstOrNull { it.first == value }?.second?.toString() ?: "modo $value"
 
@@ -155,7 +155,7 @@ object DeviceModes {
      */
     fun builtin(id: String): dev.palanca.launcher.data.Learned? = when (id) {
         "mando" -> if (text("flip_button_layout") != null && text("no_create_gamepad_button_layout") != null)
-            dev.palanca.launcher.data.Learned(RETROID_PAD, "system", "flip_button_layout", listOf("0", "1"), listOf("Retro", "Xbox")) else null
+            dev.palanca.launcher.data.Learned(RETROID_PAD, "system", "flip_button_layout", listOf("0", "1"), listOf(Maker.current.nativePad, "Xbox")) else null
         "gatillos" -> if (text("trigger_input_mode") != null)
             dev.palanca.launcher.data.Learned("ajuste", "system", "trigger_input_mode", listOf("0", "1", "2"), listOf("Analógico", "Digital", "Ambos")) else null
         else -> null
